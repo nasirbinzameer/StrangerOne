@@ -1,0 +1,1158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrangerOne - Video Chat</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+  overflow-x: hidden;
+}
+
+header {
+  height: 60px;
+  padding: 17px 25px;
+  background: #111;
+  color: #159b8b;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+#status {
+  display: none;
+}
+
+#filterStatus {
+  text-align: center;
+  font-size: 12px;
+  color: #35c5ad;
+  margin: 4px;
+}
+
+.main-layout {
+  width: 100%;
+  max-width: 1600px;
+  margin: 10px auto;
+  padding: 0 12px;
+  position: relative;
+}
+
+.video-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.video-box {
+  width: 100%;
+  min-width: 0;
+}
+
+.video-box p {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 0 0 7px;
+}
+
+/* STRANGER VIDEO SCREEN */
+.remote-video-wrapper {
+  position: relative;
+  width: 100%;
+  height: min(72vh, 650px);
+  background: #111;
+  overflow: hidden;
+}
+
+.video-box video {
+  display: block;
+  width: 100%;
+  height: min(72vh, 650px);
+  object-fit: cover;
+  background: #111;
+  border-radius: 10px;
+}
+
+/* SEARCHING MESSAGE */
+#searchOverlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  pointer-events: none;
+}
+
+#searchOverlay.show {
+  display: flex;
+}
+
+/* ADVERTISEMENT INSIDE STRANGER SCREEN */
+.receiver-ad {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 10;
+  min-height: 65px;
+  padding: 12px 35px 12px 12px;
+  background: rgba(25, 25, 25, 0.94);
+  border: 1px solid #555;
+  border-radius: 8px;
+  color: white;
+  text-align: center;
+  font-size: 13px;
+}
+
+.receiver-ad .ad-close {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  padding: 2px 8px;
+  background: transparent;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.receiver-ad.hidden {
+  display: none;
+}
+
+/* BOTTOM CONTROLS */
+.video-container .controls {
+  position: fixed;
+  z-index: 25;
+  left: 50%;
+  bottom: 15px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  width: max-content;
+  max-width: 96%;
+  padding: 10px 14px;
+  background: rgba(20,20,20,0.94);
+  border-radius: 40px;
+}
+
+button {
+  padding: 11px 14px;
+  border: none;
+  border-radius: 25px;
+  background: #159b8b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.controls .end-btn {
+  background: #e53935;
+}
+
+/* FILTER PANEL */
+.filter-panel {
+  display: none;
+  position: fixed;
+  z-index: 150;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  width: min(340px, 94vw);
+  padding: 16px;
+  background: #202020;
+  border: 1px solid #444;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+.filter-panel.open {
+  display: block;
+}
+
+.filter-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.filter-close {
+  background: transparent;
+  padding: 4px 9px;
+  font-size: 21px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.filter-option {
+  min-height: 76px;
+  padding: 10px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #303030;
+  border: 1px solid #484848;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.filter-option .filter-icon {
+  font-size: 23px;
+}
+
+.filter-option.active {
+  background: #075e53;
+  border: 2px solid #35c5ad;
+}
+
+.filter-option:hover {
+  background: #087f70;
+}
+
+/* CHAT PANEL */
+.chat-panel {
+  position: fixed;
+  z-index: 100;
+  right: 22px;
+  bottom: 90px;
+  display: flex;
+  flex-direction: column;
+  width: 290px;
+  height: 300px;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+}
+
+.chat-header {
+  display: none;
+}
+
+#messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  background: transparent;
+}
+
+#messages .system {
+  display: none;
+}
+
+#messages .mine,
+#messages .theirs {
+  display: block;
+  width: fit-content;
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+  color: white;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+#messages .mine {
+  align-self: flex-end;
+  background: #087f70;
+  border: 1px solid #35c5ad;
+}
+
+#messages .theirs {
+  align-self: flex-start;
+  background: #242424;
+  border: 1px solid #777;
+}
+
+/* CHAT INPUT */
+.chat-input {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: transparent;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid white;
+  border-radius: 25px;
+  background: rgba(0,0,0,0.85);
+  color: white;
+  font-size: 13px;
+}
+
+.chat-input input::placeholder {
+  color: #ddd;
+}
+
+.chat-input button {
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+/* HIDDEN FILTER CANVAS */
+#filterCanvas {
+  display: none;
+}
+
+/* PHONE DESIGN — STRANGER ABOVE, YOU BELOW */
+@media (max-width: 650px) {
+
+  body {
+    overflow: hidden;
+  }
+
+  header {
+    height: 45px;
+    padding: 10px 12px;
+    font-size: 20px;
+  }
+
+  .main-layout {
+    height: calc(100dvh - 85px);
+    margin: 5px auto 0;
+    padding: 0 5px;
+  }
+
+  .video-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 5px;
+    height: 100%;
+  }
+
+  .video-box {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .video-box p {
+    flex-shrink: 0;
+    font-size: 11px;
+    margin: 0 0 3px;
+  }
+
+  .remote-video-wrapper {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    width: 100%;
+  }
+
+  .video-box video {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: 7px;
+  }
+
+  #searchOverlay {
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  .receiver-ad {
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    min-height: 55px;
+    padding: 9px 32px 9px 9px;
+    font-size: 11px;
+  }
+
+  .receiver-ad .ad-close {
+    font-size: 20px;
+  }
+
+  .chat-panel {
+    position: fixed;
+    right: 8px;
+    bottom: 105px;
+    width: min(210px, 60vw);
+    height: 160px;
+    z-index: 100;
+  }
+
+  #messages {
+    padding: 5px;
+  }
+
+  #messages .mine,
+  #messages .theirs {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+
+  .chat-input {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .chat-input input {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .chat-input button {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .video-container .controls {
+    position: fixed;
+    z-index: 110;
+    left: 50%;
+    bottom: 7px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    width: 98%;
+    max-width: 98%;
+    padding: 7px;
+  }
+
+  .controls button {
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .filter-panel {
+    bottom: 100px;
+    width: min(330px, 94vw);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>StrangerOne</header>
+
+<p id="status">Starting camera...</p>
+<p id="filterStatus">Camera filter: Original</p>
+
+<div class="main-layout">
+
+  <section class="video-container">
+
+    <div class="video-box">
+      <p>Stranger</p>
+
+      <div class="remote-video-wrapper">
+        <video id="remoteVideo" autoplay playsinline></video>
+
+        <div id="searchOverlay">
+          Searching for a stranger...
+        </div>
+
+        <!-- DISMISSIBLE ADVERTISEMENT -->
+        <div id="receiverAd" class="receiver-ad">
+          <button
+            type="button"
+            class="ad-close"
+            onclick="closeReceiverAd()"
+            aria-label="Close advertisement"
+          >×</button>
+
+          <strong>Advertisement</strong>
+          <div>Ad space reserved for StrangerOne</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="video-box">
+      <p>You</p>
+      <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+
+    <div class="controls">
+      <button id="cameraBtn" onclick="toggleCamera()">Camera</button>
+      <button id="micBtn" onclick="toggleMic()">Microphone</button>
+      <button type="button" onclick="toggleFilterPanel()">✨ Filters</button>
+      <button onclick="nextStranger()">Next</button>
+      <button class="end-btn" onclick="endVideoChat()">End</button>
+    </div>
+
+  </section>
+
+  <!-- FILTER PANEL -->
+  <section id="filterPanel" class="filter-panel">
+
+    <div class="filter-panel-header">
+      <span>✨ Camera Filters</span>
+      <button class="filter-close" onclick="toggleFilterPanel()">×</button>
+    </div>
+
+    <div class="filter-grid">
+
+      <button class="filter-option active"
+        data-filter="original"
+        onclick="changeFilter('original')">
+        <span class="filter-icon">📷</span>
+        Original
+      </button>
+
+      <button class="filter-option"
+        data-filter="beauty"
+        onclick="changeFilter('beauty')">
+        <span class="filter-icon">✨</span>
+        Beauty
+      </button>
+
+      <button class="filter-option"
+        data-filter="blur"
+        onclick="changeFilter('blur')">
+        <span class="filter-icon">🌫️</span>
+        Background Blur
+      </button>
+
+      <button class="filter-option"
+        data-filter="vintage"
+        onclick="changeFilter('vintage')">
+        <span class="filter-icon">📸</span>
+        Vintage
+      </button>
+
+      <button class="filter-option"
+        data-filter="bw"
+        onclick="changeFilter('bw')">
+        <span class="filter-icon">⚫</span>
+        Black & White
+      </button>
+
+      <button class="filter-option"
+        data-filter="cool"
+        onclick="changeFilter('cool')">
+        <span class="filter-icon">❄️</span>
+        Cool Tone
+      </button>
+
+    </div>
+  </section>
+
+  <!-- CHAT PANEL -->
+  <section class="chat-panel">
+
+    <div class="chat-header">StrangerOne Chat</div>
+
+    <div id="messages">
+      <div class="system">Say hello to your stranger!</div>
+    </div>
+
+    <div class="chat-input">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Write a message..."
+        maxlength="1000"
+        autocomplete="off"
+      >
+      <button type="button" onclick="sendMessage()">Send</button>
+    </div>
+
+  </section>
+
+</div>
+
+<canvas id="filterCanvas"></canvas>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+// CLOSE RECEIVER ADVERTISEMENT
+function closeReceiverAd() {
+  document.getElementById("receiverAd").classList.add("hidden");
+}
+
+// PERMANENT ANONYMOUS USER ID
+let strangerOneUserId = localStorage.getItem("strangerOneUserId");
+
+if (!strangerOneUserId) {
+  strangerOneUserId = crypto.randomUUID();
+  localStorage.setItem("strangerOneUserId", strangerOneUserId);
+}
+
+// SERVER CONNECTION
+const socket = io({
+  auth: {
+    userId: strangerOneUserId
+  }
+});
+
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+const statusText = document.getElementById("status");
+const searchOverlay = document.getElementById("searchOverlay");
+const filterStatus = document.getElementById("filterStatus");
+const filterPanel = document.getElementById("filterPanel");
+const messages = document.getElementById("messages");
+const messageInput = document.getElementById("messageInput");
+const filterCanvas = document.getElementById("filterCanvas");
+
+const ctx = filterCanvas.getContext("2d");
+
+let localStream = null;
+let processedStream = null;
+let canvasStream = null;
+let peerConnection = null;
+let isMatched = false;
+let isEnding = false;
+let pendingCandidates = [];
+let currentFilter = "original";
+let animationFrame = null;
+let cameraStarted = false;
+let cameraVideo = null;
+
+const configuration = {
+  iceServers: [
+    {
+      urls: "stun:stun.l.google.com:19302"
+    }
+  ]
+};
+
+// SEARCH OVERLAY CONTROLS
+function showSearchOverlay(message = "Searching for a stranger...") {
+  searchOverlay.textContent = message;
+  searchOverlay.classList.add("show");
+}
+
+function hideSearchOverlay() {
+  searchOverlay.classList.remove("show");
+}
+
+// FILTER NAMES
+const filterNames = {
+  original: "Original",
+  beauty: "Beauty",
+  blur: "Background Blur",
+  vintage: "Vintage",
+  bw: "Black & White",
+  cool: "Cool Tone"
+};
+
+// OPEN AND CLOSE FILTER PANEL
+function toggleFilterPanel() {
+  filterPanel.classList.toggle("open");
+}
+
+// SELECT FILTER
+function changeFilter(filter) {
+  if (!filterNames[filter]) return;
+
+  currentFilter = filter;
+
+  filterStatus.textContent =
+    "Camera filter: " + filterNames[filter];
+
+  document.querySelectorAll(".filter-option").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.filter === filter
+    );
+  });
+
+  filterPanel.classList.remove("open");
+}
+
+// START CAMERA
+async function startCamera() {
+  if (cameraStarted) return;
+
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "user",
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: true
+    });
+
+    cameraVideo = document.createElement("video");
+    cameraVideo.muted = true;
+    cameraVideo.playsInline = true;
+    cameraVideo.srcObject = localStream;
+
+    await cameraVideo.play();
+
+    cameraStarted = true;
+
+    filterCanvas.width = 640;
+    filterCanvas.height = 360;
+
+    canvasStream = filterCanvas.captureStream(24);
+
+    processedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...localStream.getAudioTracks()
+    ]);
+
+    localVideo.srcObject = processedStream;
+
+    // PROCESS VIDEO FRAMES
+    function renderFrame() {
+      if (!cameraStarted || !localStream) return;
+
+      if (cameraVideo.readyState >= 2) {
+        const width = filterCanvas.width;
+        const height = filterCanvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalAlpha = 1;
+        ctx.filter = "none";
+
+        if (currentFilter === "beauty") {
+
+          // Gentle soft-focus appearance
+          ctx.filter = "brightness(1.08) contrast(0.94) saturate(1.08)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+          ctx.globalAlpha = 0.12;
+          ctx.filter = "blur(2px)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+          ctx.globalAlpha = 1;
+          ctx.filter = "none";
+
+        } else if (currentFilter === "blur") {
+
+          // Whole-frame blur approximation.
+          // Does not isolate the person from the background.
+          ctx.filter = "blur(5px)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+          ctx.filter = "none";
+
+        } else if (currentFilter === "vintage") {
+
+          ctx.filter = "sepia(0.55) contrast(1.08) brightness(1.04) saturate(0.85)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+          ctx.filter = "none";
+
+        } else if (currentFilter === "bw") {
+
+          ctx.filter = "grayscale(1) contrast(1.08)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+          ctx.filter = "none";
+
+        } else if (currentFilter === "cool") {
+
+          ctx.filter = "saturate(1.08) brightness(1.04)";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+          ctx.fillStyle = "rgba(50,120,255,0.10)";
+          ctx.fillRect(0, 0, width, height);
+          ctx.filter = "none";
+
+        } else {
+
+          ctx.filter = "none";
+          ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+        }
+      }
+
+      animationFrame = requestAnimationFrame(renderFrame);
+    }
+
+    renderFrame();
+
+    statusText.textContent = "Camera ready. Connecting to server...";
+
+    socket.emit(
+      "find_partner",
+      JSON.parse(localStorage.getItem("strangerOneInterests") || "[]")
+    );
+
+  } catch (error) {
+    statusText.textContent =
+      "Camera or microphone error: " + error.message;
+
+    console.error("Camera error:", error);
+  }
+}
+
+// CLOSE WEBRTC CONNECTION
+function closePeerConnection() {
+  if (peerConnection) {
+    peerConnection.close();
+    peerConnection = null;
+  }
+
+  remoteVideo.srcObject = null;
+  pendingCandidates = [];
+}
+
+// CREATE WEBRTC CONNECTION
+async function createPeerConnection() {
+  closePeerConnection();
+
+  peerConnection = new RTCPeerConnection(configuration);
+
+  // SEND FILTERED VIDEO AND ORIGINAL AUDIO
+  const outgoingStream = processedStream || localStream;
+
+  outgoingStream.getTracks().forEach(track => {
+    peerConnection.addTrack(track, outgoingStream);
+  });
+
+  peerConnection.ontrack = event => {
+    remoteVideo.srcObject = event.streams[0];
+  };
+
+  peerConnection.onicecandidate = event => {
+    if (event.candidate) {
+      socket.emit("ice_candidate", event.candidate);
+    }
+  };
+
+  peerConnection.onconnectionstatechange = () => {
+    if (!peerConnection) return;
+
+    if (peerConnection.connectionState === "connected") {
+      statusText.textContent =
+        "Connected! You are talking to a stranger.";
+      hideSearchOverlay();
+    }
+
+    if (peerConnection.connectionState === "failed") {
+      statusText.textContent =
+        "Connection failed. Try Next Stranger.";
+    }
+
+    if (peerConnection.connectionState === "disconnected") {
+      statusText.textContent = "Connection interrupted.";
+    }
+  };
+}
+
+// SOCKET CONNECTION
+socket.on("connect", () => {
+  statusText.textContent = "Server connected. Starting camera...";
+  startCamera();
+});
+
+socket.on("connect_error", error => {
+  statusText.textContent =
+    "Server connection error: " + error.message;
+});
+
+socket.on("waiting", () => {
+  isMatched = false;
+  statusText.textContent = "Searching for a stranger...";
+  showSearchOverlay();
+});
+
+// FIND STRANGER
+socket.on("chat_found", async data => {
+  isMatched = true;
+  statusText.textContent = "Stranger found! Connecting video...";
+  hideSearchOverlay();
+
+  await createPeerConnection();
+
+  if (data && data.initiator) {
+    try {
+      const offer = await peerConnection.createOffer();
+
+      await peerConnection.setLocalDescription(offer);
+
+      socket.emit("video_offer", offer);
+
+    } catch (error) {
+      statusText.textContent =
+        "Could not start video connection.";
+      console.error(error);
+    }
+  }
+});
+
+// RECEIVE VIDEO OFFER
+socket.on("video_offer", async offer => {
+  if (!peerConnection) {
+    await createPeerConnection();
+  }
+
+  try {
+    await peerConnection.setRemoteDescription(
+      new RTCSessionDescription(offer)
+    );
+
+    const answer = await peerConnection.createAnswer();
+
+    await peerConnection.setLocalDescription(answer);
+
+    socket.emit("video_answer", answer);
+
+    for (const candidate of pendingCandidates) {
+      await peerConnection.addIceCandidate(candidate);
+    }
+
+    pendingCandidates = [];
+
+  } catch (error) {
+    console.error("Video offer error:", error);
+  }
+});
+
+// RECEIVE VIDEO ANSWER
+socket.on("video_answer", async answer => {
+  if (!peerConnection) return;
+
+  try {
+    await peerConnection.setRemoteDescription(
+      new RTCSessionDescription(answer)
+    );
+
+    for (const candidate of pendingCandidates) {
+      await peerConnection.addIceCandidate(candidate);
+    }
+
+    pendingCandidates = [];
+
+  } catch (error) {
+    console.error("Video answer error:", error);
+  }
+});
+
+// RECEIVE ICE CANDIDATE
+socket.on("ice_candidate", async candidate => {
+  if (!peerConnection) return;
+
+  try {
+    if (peerConnection.remoteDescription) {
+      await peerConnection.addIceCandidate(
+        new RTCIceCandidate(candidate)
+      );
+    } else {
+      pendingCandidates.push(candidate);
+    }
+  } catch (error) {
+    console.error("ICE candidate error:", error);
+  }
+});
+
+// PARTNER LEAVES
+socket.on("partner_left", () => {
+  isMatched = false;
+  closePeerConnection();
+  statusText.textContent = "Stranger left. Find someone new.";
+  showSearchOverlay("Stranger left. Searching for a new stranger...");
+});
+
+socket.on("chat_ended", () => {
+  isMatched = false;
+  closePeerConnection();
+  statusText.textContent = "Chat ended.";
+  hideSearchOverlay();
+});
+
+// DISPLAY MESSAGE
+function displayMessage(message, sender) {
+  const messageDiv = document.createElement("div");
+
+  messageDiv.className = sender;
+  messageDiv.textContent = message;
+
+  messages.appendChild(messageDiv);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// SEND MESSAGE
+function sendMessage() {
+  const message = messageInput.value.trim();
+
+  if (message === "") return;
+
+  if (!socket.connected) {
+    statusText.textContent = "Connection lost. Please refresh.";
+    return;
+  }
+
+  socket.emit("send_message", {
+    message: message
+  });
+
+  messageInput.value = "";
+  messageInput.focus();
+}
+
+// ENTER KEY SENDS MESSAGE
+messageInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+// SHOW YOUR SENT MESSAGE
+socket.on("message_sent", data => {
+  if (data && data.message) {
+    displayMessage(data.message, "mine");
+  }
+});
+
+// SHOW STRANGER'S MESSAGE
+socket.on("receive_message", data => {
+  if (data && data.message) {
+    displayMessage(data.message, "theirs");
+  }
+});
+
+// CAMERA CONTROL
+function toggleCamera() {
+  if (!localStream) return;
+
+  const track = localStream.getVideoTracks()[0];
+
+  if (track) {
+    track.enabled = !track.enabled;
+
+    document.getElementById("cameraBtn").textContent =
+      track.enabled ? "Camera Off" : "Camera On";
+  }
+}
+
+// MICROPHONE CONTROL
+function toggleMic() {
+  if (!localStream) return;
+
+  const track = localStream.getAudioTracks()[0];
+
+  if (track) {
+    track.enabled = !track.enabled;
+
+    document.getElementById("micBtn").textContent =
+      track.enabled ? "Mute Mic" : "Unmute Mic";
+  }
+}
+
+// NEXT STRANGER
+function nextStranger() {
+  if (!socket.connected) return;
+
+  closePeerConnection();
+  isMatched = false;
+
+  statusText.textContent = "Finding another stranger...";
+  showSearchOverlay();
+
+  socket.emit("next_partner");
+}
+
+// STOP CAMERA PROCESSING
+function stopCameraProcessing() {
+  cameraStarted = false;
+
+  if (animationFrame) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  if (cameraVideo) {
+    cameraVideo.pause();
+    cameraVideo.srcObject = null;
+    cameraVideo = null;
+  }
+
+  if (canvasStream) {
+    canvasStream.getTracks().forEach(track => track.stop());
+    canvasStream = null;
+  }
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+
+  processedStream = null;
+  localVideo.srcObject = null;
+}
+
+// END VIDEO CHAT
+function endVideoChat() {
+  isEnding = true;
+
+  if (socket.connected) {
+    socket.emit("end_chat");
+  }
+
+  closePeerConnection();
+  stopCameraProcessing();
+
+  isMatched = false;
+  statusText.textContent = "Video chat ended.";
+  hideSearchOverlay();
+
+  setTimeout(() => {
+    window.location.href = "index.html";
+  }, 1000);
+}
+
+// SERVER DISCONNECTION
+socket.on("disconnect", () => {
+  isMatched = false;
+  closePeerConnection();
+  hideSearchOverlay();
+
+  if (!isEnding) {
+    statusText.textContent =
+      "Server disconnected. Refresh the page.";
+  }
+});
+</script>
+
+</body>
+</html>

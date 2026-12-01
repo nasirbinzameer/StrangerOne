@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+banned-users.json
+reports.json
+server-copy.js
+.DS_Store

@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StrangerOne Admin Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f5f9;
+      color: #172033;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header h1 {
+      font-size: 23px;
+    }
+
+    header span {
+      color: #9ca3af;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .panel {
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.05);
+      margin-bottom: 25px;
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 70px auto;
+    }
+
+    h2 {
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    button {
+      border: none;
+      padding: 11px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #2563eb;
+      color: white;
+    }
+
+    button:hover {
+      opacity: .9;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .logout {
+      background: #dc2626;
+    }
+
+    .review {
+      background: #059669;
+    }
+
+    .ban {
+      background: #dc2626;
+    }
+
+    .unban {
+      background: #059669;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .stat {
+      background: white;
+      padding: 23px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.04);
+    }
+
+    .stat p {
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    .stat h2 {
+      font-size: 30px;
+      margin: 0;
+    }
+
+    .report {
+      border: 1px solid #e5e7eb;
+      padding: 20px;
+      border-radius: 9px;
+      margin-top: 15px;
+    }
+
+    .report p {
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status.reviewed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .message {
+      color: #dc2626;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .ban-card {
+      border: 1px solid #fecaca;
+      background: #fffafa;
+      padding: 18px;
+      border-radius: 9px;
+      margin-top: 15px;
+    }
+
+    .ban-card p {
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .empty-message {
+      color: #6b7280;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 650px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 18px;
+      }
+
+      main {
+        margin-top: 20px;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>StrangerOne Admin</h1>
+    <span>Report and User Management System</span>
+  </div>
+
+  <button id="logoutButton" class="logout hidden">Logout</button>
+</header>
+
+<main>
+
+  <section id="loginSection" class="panel login-box">
+    <h2>Admin Login</h2>
+    <p>Enter your administrator password to continue.</p>
+
+    <form id="loginForm">
+      <input
+        type="password"
+        id="password"
+        placeholder="Admin password"
+        required
+        autocomplete="current-password"
+      >
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p id="loginMessage" class="message"></p>
+  </section>
+
+  <section id="dashboardSection" class="hidden">
+
+    <div class="stats">
+      <div class="stat">
+        <p>Total Reports</p>
+        <h2 id="totalReports">0</h2>
+      </div>
+
+      <div class="stat">
+        <p>Pending Reports</p>
+        <h2 id="pendingReports">0</h2>
+      </div>
+
+      <div class="stat">
+        <p>Reviewed Reports</p>
+        <h2 id="reviewedReports">0</h2>
+      </div>
+    </div>
+
+    <!-- REPORTS SECTION -->
+    <div class="panel">
+      <div class="toolbar">
+        <h2>User Reports</h2>
+        <button id="refreshButton">Refresh</button>
+      </div>
+
+      <div id="reportsList"></div>
+      <p id="dashboardMessage"></p>
+    </div>
+
+    <!-- BANNED USERS SECTION -->
+    <div class="panel">
+      <div class="toolbar">
+        <h2>Banned Users</h2>
+        <button id="refreshBansButton">Refresh Bans</button>
+      </div>
+
+      <div id="bansList"></div>
+      <p id="bansMessage" class="empty-message"></p>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+  const loginSection = document.getElementById("loginSection");
+  const dashboardSection = document.getElementById("dashboardSection");
+  const logoutButton = document.getElementById("logoutButton");
+  const reportsList = document.getElementById("reportsList");
+  const bansList = document.getElementById("bansList");
+
+  async function api(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Something went wrong.");
+    }
+
+    return data;
+  }
+
+  function showDashboard() {
+    loginSection.classList.add("hidden");
+    dashboardSection.classList.remove("hidden");
+    logoutButton.classList.remove("hidden");
+  }
+
+  function showLogin() {
+    loginSection.classList.remove("hidden");
+    dashboardSection.classList.add("hidden");
+    logoutButton.classList.add("hidden");
+  }
+
+  function createTextElement(tag, text, parent) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.appendChild(element);
+    return element;
+  }
+
+  // LOAD REPORTS
+  async function loadReports() {
+    const message = document.getElementById("dashboardMessage");
+    message.textContent = "Loading reports...";
+
+    try {
+      const reports = await api("/admin/api/reports");
+
+      document.getElementById("totalReports").textContent = reports.length;
+
+      const pending = reports.filter(r => r.status === "pending").length;
+      const reviewed = reports.filter(r => r.status === "reviewed").length;
+
+      document.getElementById("pendingReports").textContent = pending;
+      document.getElementById("reviewedReports").textContent = reviewed;
+
+      reportsList.replaceChildren();
+
+      if (reports.length === 0) {
+        message.textContent = "No reports received yet.";
+        return;
+      }
+
+      message.textContent = "";
+
+      [...reports].reverse().forEach(report => {
+        const card = document.createElement("div");
+        card.className = "report";
+
+        createTextElement("h3", "Report: " + report.id, card);
+        createTextElement("p", "Reason: " + report.reason, card);
+        createTextElement(
+          "p",
+          "Date: " + new Date(report.date).toLocaleString(),
+          card
+        );
+
+        createTextElement("p", "Reporter Socket ID: " + report.reporterId, card);
+        createTextElement("p", "Reported Socket ID: " + report.reportedUserId, card);
+
+        createTextElement(
+          "p",
+          "Reporter Browser ID: " +
+            (report.reporterPermanentId || "Not recorded"),
+          card
+        );
+
+        createTextElement(
+          "p",
+          "Reported Browser ID: " +
+            (report.reportedPermanentId || "Not recorded"),
+          card
+        );
+
+        const status = createTextElement("span", report.status, card);
+
+        status.className = "status" +
+          (report.status === "reviewed" ? " reviewed" : "");
+
+        const buttonRow = document.createElement("div");
+        buttonRow.className = "button-row";
+
+        if (report.status === "pending") {
+          const reviewButton = document.createElement("button");
+          reviewButton.textContent = "Mark as Reviewed";
+          reviewButton.className = "review";
+
+          reviewButton.addEventListener("click", async () => {
+            try {
+              await api(
+                "/admin/api/reports/" +
+                encodeURIComponent(report.id) +
+                "/review",
+                { method: "POST" }
+              );
+
+              await loadReports();
+            } catch (error) {
+              alert(error.message);
+            }
+          });
+
+          buttonRow.appendChild(reviewButton);
+        }
+
+        // BAN REPORTED USER
+        if (report.reportedPermanentId) {
+          const banButton = document.createElement("button");
+          banButton.textContent = "Ban Reported User";
+          banButton.className = "ban";
+
+          banButton.addEventListener("click", async () => {
+            const reason = prompt(
+              "Enter the reason for banning this user:",
+              report.reason
+            );
+
+            if (!reason || !reason.trim()) {
+              return;
+            }
+
+            const confirmed = confirm(
+              "Are you sure you want to ban this user?"
+            );
+
+            if (!confirmed) return;
+
+            try {
+              await api("/admin/api/bans", {
+                method: "POST",
+                body: JSON.stringify({
+                  userId: report.reportedPermanentId,
+                  reason: reason.trim()
+                })
+              });
+
+              alert("User successfully banned.");
+
+              await loadReports();
+              await loadBans();
+            } catch (error) {
+              alert(error.message);
+            }
+          });
+
+          buttonRow.appendChild(banButton);
+        } else {
+          createTextElement(
+            "p",
+            "Ban unavailable: this older report has no recorded browser ID.",
+            card
+          );
+        }
+
+        card.appendChild(buttonRow);
+        reportsList.appendChild(card);
+      });
+
+    } catch (error) {
+      message.textContent = error.message;
+
+      if (error.message.includes("log in")) {
+        showLogin();
+      }
+    }
+  }
+
+  // LOAD BANNED USERS
+  async function loadBans() {
+    const message = document.getElementById("bansMessage");
+    message.textContent = "Loading bans...";
+
+    try {
+      const bans = await api("/admin/api/bans");
+
+      bansList.replaceChildren();
+
+      if (bans.length === 0) {
+        message.textContent = "No users are currently banned.";
+        return;
+      }
+
+      message.textContent = "";
+
+      [...bans].reverse().forEach(ban => {
+        const card = document.createElement("div");
+        card.className = "ban-card";
+
+        createTextElement("h3", "Banned User", card);
+        createTextElement("p", "Browser ID: " + ban.userId, card);
+        createTextElement("p", "Reason: " + ban.reason, card);
+
+        createTextElement(
+          "p",
+          "Ban Date: " + new Date(ban.date).toLocaleString(),
+          card
+        );
+
+        const unbanButton = document.createElement("button");
+        unbanButton.textContent = "Unban User";
+        unbanButton.className = "unban";
+
+        unbanButton.addEventListener("click", async () => {
+          const confirmed = confirm(
+            "Are you sure you want to unban this user?"
+          );
+
+          if (!confirmed) return;
+
+          try {
+            await api(
+              "/admin/api/bans/" + encodeURIComponent(ban.userId),
+              { method: "DELETE" }
+            );
+
+            alert("User successfully unbanned.");
+
+            await loadBans();
+          } catch (error) {
+            alert(error.message);
+          }
+        });
+
+        card.appendChild(unbanButton);
+        bansList.appendChild(card);
+      });
+
+    } catch (error) {
+      message.textContent = error.message;
+
+      if (error.message.includes("log in")) {
+        showLogin();
+      }
+    }
+  }
+
+  // ADMIN LOGIN
+  document.getElementById("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("loginMessage");
+
+    try {
+      await api("/admin/login", {
+        method: "POST",
+        body: JSON.stringify({ password })
+      });
+
+      document.getElementById("password").value = "";
+      message.textContent = "";
+
+      showDashboard();
+
+      await loadReports();
+      await loadBans();
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  // LOGOUT
+  logoutButton.addEventListener("click", async () => {
+    try {
+      await api("/admin/logout", { method: "POST" });
+      showLogin();
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  // REFRESH BUTTONS
+  document.getElementById("refreshButton").addEventListener("click", loadReports);
+  document.getElementById("refreshBansButton").addEventListener("click", loadBans);
+
+  // CHECK EXISTING ADMIN SESSION
+  async function checkSession() {
+    try {
+      await api("/admin/session");
+
+      showDashboard();
+
+      await loadReports();
+      await loadBans();
+
+    } catch {
+      showLogin();
+    }
+  }
+
+  checkSession();
+</script>
+
+</body>
+</html>

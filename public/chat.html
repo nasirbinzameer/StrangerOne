@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrangerOne | Chat</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #080d18;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.chat-container {
+  width: 100%;
+  max-width: 850px;
+  height: 90vh;
+  min-height: 500px;
+  background: #101a2b;
+  border: 1px solid #263750;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.35);
+}
+
+header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #263750;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.logo {
+  color: #5eead4;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.header-subtitle {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.status {
+  color: #cbd5e1;
+  font-size: 13px;
+  text-align: right;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #facc15;
+  margin-right: 6px;
+}
+
+.interests {
+  padding: 10px 20px;
+  color: #94a3b8;
+  font-size: 12px;
+  border-bottom: 1px solid #263750;
+}
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.system {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.message {
+  max-width: 75%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.mine {
+  align-self: flex-end;
+  background: #0f766e;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.theirs {
+  align-self: flex-start;
+  background: #263750;
+  color: #f8fafc;
+  border-bottom-left-radius: 4px;
+}
+
+.input-section {
+  padding: 16px 20px;
+  border-top: 1px solid #263750;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #080d18;
+  border: 1px solid #34445d;
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: #5eead4;
+}
+
+button {
+  border: none;
+  padding: 12px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.send-button,
+.next-button {
+  background: #5eead4;
+  color: #080d18;
+}
+
+.controls {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 13px;
+}
+
+.find-button {
+  background: #263750;
+  color: white;
+}
+
+.end-button {
+  background: #7f1d1d;
+  color: white;
+}
+
+.report-button {
+  background: #713f12;
+  color: white;
+}
+
+@media(max-width: 550px) {
+  body {
+    padding: 0;
+  }
+
+  .chat-container {
+    height: 100vh;
+    min-height: 0;
+    border-radius: 0;
+    border: none;
+  }
+
+  header {
+    padding: 16px;
+  }
+
+  #messages {
+    padding: 15px;
+  }
+
+  .input-section {
+    padding: 12px;
+  }
+
+  .message {
+    max-width: 88%;
+  }
+
+  button {
+    padding: 11px 12px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+  <header>
+    <div>
+      <div class="logo">StrangerOne</div>
+      <div class="header-subtitle">Meet someone new. Anywhere.</div>
+    </div>
+
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="status">Connecting...</span>
+    </div>
+  </header>
+
+  <div class="interests" id="interestText">
+    Loading interests...
+  </div>
+
+  <div id="messages">
+    <div class="system">
+      Welcome to StrangerOne. Start a conversation with someone new.
+    </div>
+  </div>
+
+  <div class="input-section">
+
+    <div class="input-area">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Write a message..."
+        maxlength="1000"
+        disabled
+      >
+
+      <button
+        class="send-button"
+        id="sendButton"
+        onclick="sendMessage()"
+        disabled
+      >
+        Send
+      </button>
+    </div>
+
+    <div class="controls">
+
+      <button
+        class="find-button"
+        id="findButton"
+        onclick="findSomeone()"
+      >
+        Find Someone
+      </button>
+
+      <button
+        class="next-button"
+        id="nextButton"
+        onclick="nextStranger()"
+        disabled
+      >
+        Next Stranger
+      </button>
+
+      <button
+        class="end-button"
+        id="endButton"
+        onclick="endChat()"
+        disabled
+      >
+        End Chat
+      </button>
+
+      <button
+        class="report-button"
+        id="reportButton"
+        onclick="reportStranger()"
+        disabled
+      >
+        Report
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+// GET THE PERMANENT ANONYMOUS USER ID
+let strangerOneUserId = localStorage.getItem("strangerOneUserId");
+
+if (!strangerOneUserId) {
+  strangerOneUserId = crypto.randomUUID();
+  localStorage.setItem("strangerOneUserId", strangerOneUserId);
+}
+
+// CONNECT TO SERVER WITH USER ID
+const socket = io({
+  auth: {
+    userId: strangerOneUserId
+  }
+});
+
+const messages = document.getElementById("messages");
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const findButton = document.getElementById("findButton");
+const nextButton = document.getElementById("nextButton");
+const endButton = document.getElementById("endButton");
+const reportButton = document.getElementById("reportButton");
+const statusText = document.getElementById("status");
+const statusDot = document.getElementById("statusDot");
+const interestText = document.getElementById("interestText");
+
+let isMatched = false;
+let selectedInterests = [];
+
+try {
+  selectedInterests = JSON.parse(
+    localStorage.getItem("StrangerOneInterests") || "[]"
+  );
+
+  if (!Array.isArray(selectedInterests)) {
+    selectedInterests = [];
+  }
+} catch {
+  selectedInterests = [];
+}
+
+interestText.textContent = selectedInterests.length
+  ? "Your interests: " + selectedInterests.join(" · ")
+  : "No interests selected";
+
+function setStatus(message, color) {
+  statusText.textContent = message;
+  statusDot.style.background = color;
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function clearMessages() {
+  messages.innerHTML = "";
+}
+
+function updateControls() {
+  messageInput.disabled = !isMatched;
+  sendButton.disabled = !isMatched;
+  nextButton.disabled = !isMatched;
+  endButton.disabled = !isMatched;
+  reportButton.disabled = !isMatched;
+}
+
+socket.on("connect", () => {
+  setStatus("Connected", "#5eead4");
+  findButton.disabled = false;
+});
+
+socket.on("waiting", () => {
+  isMatched = false;
+  updateControls();
+  setStatus("Searching...", "#facc15");
+  addMessage("Looking for someone to talk to...", "system");
+});
+
+socket.on("chat_found", () => {
+  isMatched = true;
+  updateControls();
+  setStatus("Connected with a stranger", "#5eead4");
+  addMessage("You are now connected. Say hello!", "system");
+  messageInput.focus();
+});
+
+// EXTRACT THE ACTUAL MESSAGE TEXT FROM THE SERVER OBJECT
+socket.on("receive_message", data => {
+  const message = typeof data === "string" ? data : data?.message;
+
+  if (typeof message === "string") {
+    addMessage(message, "message theirs");
+  }
+});
+
+socket.on("message_sent", data => {
+  const message = typeof data === "string" ? data : data?.message;
+
+  if (typeof message === "string") {
+    addMessage(message, "message mine");
+  }
+});
+
+socket.on("rate_limit_warning", () => {
+  addMessage(
+    "Please slow down. You can send only 5 messages every 5 seconds.",
+    "system"
+  );
+});
+
+socket.on("partner_left", () => {
+  isMatched = false;
+  updateControls();
+  setStatus("Stranger disconnected", "#f87171");
+  addMessage("The stranger has left the conversation.", "system");
+});
+
+socket.on("chat_ended", () => {
+  isMatched = false;
+  updateControls();
+  setStatus("Chat ended", "#94a3b8");
+  addMessage("You ended the conversation.", "system");
+});
+
+socket.on("report_submitted", () => {
+  isMatched = false;
+  updateControls();
+  setStatus("Report submitted", "#facc15");
+  addMessage("Thank you. Your report was submitted.", "system");
+});
+
+socket.on("disconnect", () => {
+  isMatched = false;
+  updateControls();
+  setStatus("Server disconnected", "#f87171");
+  findButton.disabled = true;
+});
+
+function findSomeone() {
+  if (!socket.connected || isMatched) return;
+
+  clearMessages();
+  setStatus("Searching...", "#facc15");
+  socket.emit("find_partner", selectedInterests);
+}
+
+function sendMessage() {
+  const message = messageInput.value.trim();
+
+  if (!message || !isMatched) return;
+
+  socket.emit("send_message", message);
+
+  messageInput.value = "";
+  messageInput.focus();
+}
+
+function nextStranger() {
+  if (!isMatched) return;
+
+  clearMessages();
+  isMatched = false;
+  updateControls();
+
+  setStatus("Finding someone new...", "#facc15");
+  socket.emit("next_partner");
+}
+
+function endChat() {
+  if (!isMatched) return;
+  socket.emit("end_chat");
+}
+
+function reportStranger() {
+  if (!isMatched) return;
+
+  const reasons = [
+    "Harassment",
+    "Inappropriate content",
+    "Spam",
+    "Threats",
+    "Other"
+  ];
+
+  const reason = prompt(
+    "Choose a reason:\n" + reasons.join("\n")
+  );
+
+  if (reason === null) return;
+
+  if (!reasons.includes(reason.trim())) {
+    alert("Please enter one of the listed reasons exactly.");
+    return;
+  }
+
+  socket.emit("report_stranger", reason.trim());
+}
+
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+
+updateControls();
+</script>
+
+</body>
+</html>
