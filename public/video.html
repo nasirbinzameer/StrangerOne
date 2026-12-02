@@ -20,13 +20,9 @@
   --shadow: 0 12px 35px rgba(0,0,0,.35);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html {
-  background: var(--bg);
-}
+html { background: var(--bg); }
 
 body {
   margin: 0;
@@ -51,9 +47,7 @@ header {
   letter-spacing: -.6px;
 }
 
-#status {
-  display: none;
-}
+#status { display: none; }
 
 #filterStatus {
   text-align: center;
@@ -132,9 +126,7 @@ header {
   pointer-events: none;
 }
 
-#searchOverlay.show {
-  display: flex;
-}
+#searchOverlay.show { display: flex; }
 
 /* BUTTONS */
 button {
@@ -157,9 +149,7 @@ button:hover:not(:disabled) {
   box-shadow: 0 7px 18px rgba(0,0,0,.25);
 }
 
-button:active:not(:disabled) {
-  transform: scale(.96);
-}
+button:active:not(:disabled) { transform: scale(.96); }
 
 button:disabled {
   opacity: .5;
@@ -167,7 +157,8 @@ button:disabled {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--teal-light);
   outline-offset: 3px;
 }
@@ -199,6 +190,10 @@ input:focus-visible {
   border-color: rgba(255,255,255,.10);
 }
 
+.controls #reportBtn {
+  background: linear-gradient(145deg, #e65353, #bd3038);
+}
+
 /* FILTER PANEL */
 .filter-panel {
   display: none;
@@ -216,9 +211,7 @@ input:focus-visible {
   backdrop-filter: blur(18px);
 }
 
-.filter-panel.open {
-  display: block;
-}
+.filter-panel.open { display: block; }
 
 .filter-panel-header {
   display: flex;
@@ -257,9 +250,7 @@ input:focus-visible {
   box-shadow: none;
 }
 
-.filter-option .filter-icon {
-  font-size: 23px;
-}
+.filter-option .filter-icon { font-size: 23px; }
 
 .filter-option.active {
   background: rgba(15,145,125,.28);
@@ -267,9 +258,7 @@ input:focus-visible {
   box-shadow: 0 0 0 2px rgba(66,223,197,.10);
 }
 
-.filter-option:hover {
-  background: #24423f;
-}
+.filter-option:hover { background: #24423f; }
 
 /* CHAT PANEL */
 .chat-panel {
@@ -287,9 +276,7 @@ input:focus-visible {
   overflow: visible;
 }
 
-.chat-header {
-  display: none;
-}
+.chat-header { display: none; }
 
 #messages {
   flex: 1 1 auto;
@@ -305,9 +292,7 @@ input:focus-visible {
   scrollbar-color: #3a5960 transparent;
 }
 
-#messages .system {
-  display: none;
-}
+#messages .system { display: none; }
 
 #messages .mine,
 #messages .theirs {
@@ -361,17 +346,75 @@ input:focus-visible {
   font-size: 13px;
 }
 
-.chat-input input::placeholder {
-  color: #82949e;
-}
+.chat-input input::placeholder { color: #82949e; }
 
 .chat-input button {
   border-radius: 11px;
   padding: 9px 13px;
 }
 
-#filterCanvas {
+#filterCanvas { display: none; }
+
+/* REPORT DIALOG */
+.report-dialog {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+}
+
+.report-dialog.open { display: flex; }
+
+.report-card {
+  width: min(380px, 100%);
+  padding: 22px;
+  background: #111b24;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.6);
+}
+
+.report-card h2 {
+  margin: 0 0 8px;
+  color: var(--teal-light);
+  font-size: 21px;
+}
+
+.report-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#reportReason {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  color: white;
+  background: #1c2a34;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.report-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.report-actions button { flex: 1; }
+
+#submitReportBtn {
+  background: linear-gradient(145deg, #e65353, #bd3038);
+}
+
+#reportMessage {
+  margin-bottom: 0;
+  text-align: center;
 }
 
 /* PHONE */
@@ -386,17 +429,9 @@ input:focus-visible {
     overscroll-behavior: none;
   }
 
-  body {
-    background: #000;
-  }
-
-  header {
-    display: none;
-  }
-
-  #filterStatus {
-    display: none;
-  }
+  body { background: #000; }
+  header { display: none; }
+  #filterStatus { display: none; }
 
   .main-layout {
     position: fixed;
@@ -435,9 +470,7 @@ input:focus-visible {
     overflow: hidden;
   }
 
-  .video-box p {
-    display: none;
-  }
+  .video-box p { display: none; }
 
   .remote-video-wrapper {
     position: absolute;
@@ -658,6 +691,7 @@ input:focus-visible {
       <button id="micBtn" onclick="toggleMic()">Microphone</button>
       <button type="button" onclick="toggleFilterPanel()">✨ Filters</button>
       <button onclick="nextStranger()">Next</button>
+      <button id="reportBtn" type="button" onclick="openReportDialog()" disabled>Report</button>
       <button class="end-btn" onclick="endVideoChat()">End</button>
     </div>
 
@@ -741,6 +775,30 @@ input:focus-visible {
 </div>
 
 <canvas id="filterCanvas"></canvas>
+
+<!-- REPORT DIALOG -->
+<div id="reportDialog" class="report-dialog">
+  <div class="report-card">
+    <h2>Report Stranger</h2>
+    <p>Why are you reporting this person?</p>
+
+    <select id="reportReason">
+      <option value="">Select a reason</option>
+      <option value="Harassment">Harassment</option>
+      <option value="Inappropriate content">Inappropriate content</option>
+      <option value="Spam">Spam</option>
+      <option value="Threats">Threats</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <div class="report-actions">
+      <button type="button" onclick="closeReportDialog()">Cancel</button>
+      <button type="button" id="submitReportBtn" onclick="submitReport()">Submit Report</button>
+    </div>
+
+    <p id="reportMessage"></p>
+  </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 
@@ -1080,6 +1138,7 @@ socket.on("connect_error", error => {
 
 socket.on("waiting", () => {
   isMatched = false;
+  reportBtn.disabled = true;
   statusText.textContent = "Searching for a stranger...";
   showSearchOverlay();
 });
@@ -1087,6 +1146,7 @@ socket.on("waiting", () => {
 // FIND STRANGER
 socket.on("chat_found", async data => {
   isMatched = true;
+  reportBtn.disabled = false;
   statusText.textContent = "Stranger found! Connecting video...";
   hideSearchOverlay();
 
@@ -1172,6 +1232,7 @@ socket.on("ice_candidate", async candidate => {
 // PARTNER LEAVES
 socket.on("partner_left", () => {
   isMatched = false;
+  reportBtn.disabled = true;
   closePeerConnection();
   statusText.textContent = "Stranger left. Find someone new.";
   showSearchOverlay("Stranger left. Searching for a new stranger...");
@@ -1179,6 +1240,7 @@ socket.on("partner_left", () => {
 
 socket.on("chat_ended", () => {
   isMatched = false;
+  reportBtn.disabled = true;
   closePeerConnection();
   statusText.textContent = "Chat ended.";
   hideSearchOverlay();
@@ -1264,6 +1326,7 @@ function nextStranger() {
 
   closePeerConnection();
   isMatched = false;
+  reportBtn.disabled = true;
 
   phoneViewSwapped = false;
   videoContainer.classList.remove("hide-inset");
@@ -1316,6 +1379,7 @@ function endVideoChat() {
   stopCameraProcessing();
 
   isMatched = false;
+  reportBtn.disabled = true;
   statusText.textContent = "Video chat ended.";
   hideSearchOverlay();
 
@@ -1327,12 +1391,94 @@ function endVideoChat() {
 // SERVER DISCONNECTION
 socket.on("disconnect", () => {
   isMatched = false;
+  reportBtn.disabled = true;
   closePeerConnection();
   hideSearchOverlay();
 
   if (!isEnding) {
     statusText.textContent =
       "Server disconnected. Refresh the page.";
+  }
+});
+
+// REPORT STRANGER
+const reportBtn = document.getElementById("reportBtn");
+const reportDialog = document.getElementById("reportDialog");
+const reportReason = document.getElementById("reportReason");
+const reportMessage = document.getElementById("reportMessage");
+const submitReportBtn = document.getElementById("submitReportBtn");
+
+function openReportDialog() {
+  if (!isMatched) return;
+
+  reportReason.value = "";
+  reportMessage.textContent = "";
+  submitReportBtn.disabled = false;
+
+  reportDialog.classList.add("open");
+}
+
+function closeReportDialog() {
+  reportDialog.classList.remove("open");
+}
+
+function submitReport() {
+  const reason = reportReason.value;
+
+  if (!reason) {
+    reportMessage.textContent = "Please select a reason.";
+    return;
+  }
+
+  if (!socket.connected || !isMatched) {
+    reportMessage.textContent = "No active stranger to report.";
+    return;
+  }
+
+  submitReportBtn.disabled = true;
+  reportMessage.textContent = "Submitting report...";
+
+  socket.emit("report_stranger", reason);
+}
+
+// REPORT SUCCESS
+socket.on("report_submitted", () => {
+  reportMessage.textContent = "Report submitted successfully.";
+
+  isMatched = false;
+  reportBtn.disabled = true;
+
+  closePeerConnection();
+  showSearchOverlay("Report submitted. Finding another stranger...");
+
+  statusText.textContent = "Report submitted successfully.";
+
+  setTimeout(() => {
+    closeReportDialog();
+  }, 1200);
+});
+
+// REPORT ERROR
+socket.on("report_error", data => {
+  reportMessage.textContent =
+    data && data.message
+      ? data.message
+      : "Could not submit report. Please try again.";
+
+  submitReportBtn.disabled = false;
+});
+
+// CLOSE DIALOG WHEN CLICKING OUTSIDE
+reportDialog.addEventListener("click", event => {
+  if (event.target === reportDialog) {
+    closeReportDialog();
+  }
+});
+
+// CLOSE DIALOG WITH ESCAPE
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeReportDialog();
   }
 });
 </script>
