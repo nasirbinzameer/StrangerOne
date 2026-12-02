@@ -3,29 +3,52 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>StrangerOne - Video Chat</title>
 
 <style>
+:root {
+  --bg: #080d12;
+  --surface: #111a22;
+  --surface-light: #192630;
+  --teal: #18b6a0;
+  --teal-light: #42dfc5;
+  --text: #f3f7f8;
+  --muted: #9aabb5;
+  --danger: #ef5350;
+  --border: rgba(255,255,255,.10);
+  --shadow: 0 12px 35px rgba(0,0,0,.35);
+}
+
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #111;
-  color: white;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(24,182,160,.10), transparent 55%),
+    var(--bg);
+  color: var(--text);
   overflow-x: hidden;
 }
 
 header {
-  height: 60px;
-  padding: 17px 25px;
-  background: #111;
-  color: #159b8b;
-  font-size: 24px;
-  font-weight: bold;
+  height: 64px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  background: rgba(10,16,22,.96);
+  border-bottom: 1px solid var(--border);
+  color: var(--teal-light);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.6px;
 }
 
 #status {
@@ -35,43 +58,51 @@ header {
 #filterStatus {
   text-align: center;
   font-size: 12px;
-  color: #35c5ad;
-  margin: 4px;
+  color: var(--teal-light);
+  margin: 5px;
 }
 
 .main-layout {
   width: 100%;
   max-width: 1600px;
-  margin: 10px auto;
-  padding: 0 12px;
+  margin: 12px auto;
+  padding: 0 18px;
   position: relative;
 }
 
 .video-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 16px;
   width: 100%;
 }
 
 .video-box {
   width: 100%;
   min-width: 0;
+  padding: 10px;
+  background: linear-gradient(145deg, #14212a, #0d151c);
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .video-box p {
-  font-size: 14px;
-  font-weight: bold;
-  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d8e5e8;
+  margin: 0 0 10px;
+  letter-spacing: .3px;
 }
 
-/* STRANGER VIDEO SCREEN */
 .remote-video-wrapper {
   position: relative;
   width: 100%;
   height: min(72vh, 650px);
-  background: #111;
+  background: #05080b;
   overflow: hidden;
+  border-radius: 13px;
 }
 
 .video-box video {
@@ -79,8 +110,8 @@ header {
   width: 100%;
   height: min(72vh, 650px);
   object-fit: cover;
-  background: #111;
-  border-radius: 10px;
+  background: #05080b;
+  border-radius: 13px;
 }
 
 /* SEARCHING MESSAGE */
@@ -92,10 +123,11 @@ header {
   align-items: center;
   justify-content: center;
   padding: 15px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0,0,0,.64);
+  backdrop-filter: blur(5px);
   color: white;
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   text-align: center;
   pointer-events: none;
 }
@@ -104,36 +136,40 @@ header {
   display: flex;
 }
 
-/* ADVERTISEMENT INSIDE STRANGER SCREEN */
-.receiver-ad {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  z-index: 10;
-  min-height: 65px;
-  padding: 12px 35px 12px 12px;
-  background: rgba(25, 25, 25, 0.94);
-  border: 1px solid #555;
-  border-radius: 8px;
+/* BUTTONS */
+button {
+  padding: 11px 17px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1cbd9f, #108b7c);
   color: white;
-  text-align: center;
+  font-weight: 700;
   font-size: 13px;
-}
-
-.receiver-ad .ad-close {
-  position: absolute;
-  top: 3px;
-  right: 5px;
-  padding: 2px 8px;
-  background: transparent;
-  color: white;
-  font-size: 22px;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.receiver-ad.hidden {
-  display: none;
+button:hover:not(:disabled) {
+  filter: brightness(1.13);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(0,0,0,.25);
+}
+
+button:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--teal-light);
+  outline-offset: 3px;
 }
 
 /* BOTTOM CONTROLS */
@@ -141,7 +177,7 @@ header {
   position: fixed;
   z-index: 25;
   left: 50%;
-  bottom: 15px;
+  bottom: 17px;
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -150,28 +186,17 @@ header {
   gap: 9px;
   width: max-content;
   max-width: 96%;
-  padding: 10px 14px;
-  background: rgba(20,20,20,0.94);
-  border-radius: 40px;
-}
-
-button {
-  padding: 11px 14px;
-  border: none;
-  border-radius: 25px;
-  background: #159b8b;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  padding: 11px 15px;
+  background: rgba(13,22,29,.94);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 19px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.5);
+  backdrop-filter: blur(16px);
 }
 
 .controls .end-btn {
-  background: #e53935;
+  background: linear-gradient(145deg, #f15b57, #c92e36);
+  border-color: rgba(255,255,255,.10);
 }
 
 /* FILTER PANEL */
@@ -180,14 +205,15 @@ button:disabled {
   position: fixed;
   z-index: 150;
   left: 50%;
-  bottom: 82px;
+  bottom: 88px;
   transform: translateX(-50%);
-  width: min(340px, 94vw);
-  padding: 16px;
-  background: #202020;
-  border: 1px solid #444;
-  border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  width: min(360px, 94vw);
+  padding: 18px;
+  background: rgba(17,27,36,.97);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.55);
+  backdrop-filter: blur(18px);
 }
 
 .filter-panel.open {
@@ -198,35 +224,37 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 15px;
   font-size: 17px;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .filter-close {
-  background: transparent;
-  padding: 4px 9px;
-  font-size: 21px;
+  background: #263640;
+  padding: 4px 10px;
+  font-size: 20px;
+  border-radius: 10px;
 }
 
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  gap: 10px;
 }
 
 .filter-option {
-  min-height: 76px;
+  min-height: 82px;
   padding: 10px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: #303030;
-  border: 1px solid #484848;
-  border-radius: 12px;
+  background: #1c2a34;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 14px;
   font-size: 12px;
+  box-shadow: none;
 }
 
 .filter-option .filter-icon {
@@ -234,20 +262,21 @@ button:disabled {
 }
 
 .filter-option.active {
-  background: #075e53;
-  border: 2px solid #35c5ad;
+  background: rgba(15,145,125,.28);
+  border: 1px solid var(--teal-light);
+  box-shadow: 0 0 0 2px rgba(66,223,197,.10);
 }
 
 .filter-option:hover {
-  background: #087f70;
+  background: #24423f;
 }
 
 /* CHAT PANEL */
 .chat-panel {
   position: fixed;
   z-index: 100;
-  right: 22px;
-  bottom: 90px;
+  right: 25px;
+  bottom: 95px;
   display: flex;
   flex-direction: column;
   width: 290px;
@@ -270,8 +299,10 @@ button:disabled {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 9px;
   background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #3a5960 transparent;
 }
 
 #messages .system {
@@ -284,192 +315,311 @@ button:disabled {
   width: fit-content;
   max-width: 85%;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 15px;
   overflow-wrap: anywhere;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   color: white;
   font-weight: 500;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  box-shadow: 0 3px 12px rgba(0,0,0,.3);
 }
 
 #messages .mine {
   align-self: flex-end;
-  background: #087f70;
-  border: 1px solid #35c5ad;
+  background: linear-gradient(145deg, #118f7c, #087464);
+  border: 1px solid rgba(66,223,197,.4);
+  border-bottom-right-radius: 5px;
 }
 
 #messages .theirs {
   align-self: flex-start;
-  background: #242424;
-  border: 1px solid #777;
+  background: #1b2a34;
+  border: 1px solid rgba(255,255,255,.12);
+  border-bottom-left-radius: 5px;
 }
 
 /* CHAT INPUT */
 .chat-input {
   flex-shrink: 0;
   display: flex;
-  gap: 6px;
-  padding: 5px;
-  background: transparent;
+  gap: 7px;
+  padding: 6px;
+  background: rgba(13,22,29,.9);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.3);
 }
 
 .chat-input input {
   flex: 1;
   min-width: 0;
-  padding: 11px;
-  border: 1px solid white;
-  border-radius: 25px;
-  background: rgba(0,0,0,0.85);
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 11px;
+  background: #101b23;
   color: white;
   font-size: 13px;
 }
 
 .chat-input input::placeholder {
-  color: #ddd;
+  color: #82949e;
 }
 
 .chat-input button {
-  padding: 9px 12px;
-  font-size: 12px;
+  border-radius: 11px;
+  padding: 9px 13px;
 }
 
-/* HIDDEN FILTER CANVAS */
 #filterCanvas {
   display: none;
 }
 
-/* PHONE DESIGN — STRANGER ABOVE, YOU BELOW */
+/* PHONE */
 @media (max-width: 650px) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 
   body {
-    overflow: hidden;
+    background: #000;
   }
 
   header {
-    height: 45px;
-    padding: 10px 12px;
-    font-size: 20px;
+    display: none;
+  }
+
+  #filterStatus {
+    display: none;
   }
 
   .main-layout {
-    height: calc(100dvh - 85px);
-    margin: 5px auto 0;
-    padding: 0 5px;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
   }
 
   .video-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 5px;
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
     height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
   }
 
   .video-box {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    background: #000;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
   }
 
   .video-box p {
-    flex-shrink: 0;
-    font-size: 11px;
-    margin: 0 0 3px;
+    display: none;
   }
 
   .remote-video-wrapper {
-    flex: 1;
-    min-height: 0;
-    height: auto;
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
+    background: #000;
+    border-radius: 0;
+    overflow: hidden;
   }
 
-  .video-box video {
+  .remote-video-wrapper > video,
+  .video-box > video {
+    display: block;
     width: 100%;
-    height: auto;
-    flex: 1;
-    min-height: 0;
-    object-fit: cover;
-    border-radius: 7px;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #000;
+    border-radius: 0;
+  }
+
+  /* FLOATING CAMERA */
+  .video-container .video-box.local-camera,
+  .video-container .video-box.remote-camera {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    right: 13px;
+    left: auto;
+    bottom: auto;
+    width: clamp(96px, 27vw, 116px);
+    height: clamp(132px, 37vw, 158px);
+    z-index: 30;
+    padding: 0;
+    overflow: hidden;
+    background: #101820;
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 17px;
+    box-shadow:
+      0 8px 25px rgba(0,0,0,.65),
+      0 0 0 3px rgba(24,182,160,.17);
+  }
+
+  .video-container .video-box.local-camera > video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 0;
+    background: #000;
+  }
+
+  .video-container .video-box.remote-camera .remote-video-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .video-container .video-box.remote-camera video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 0;
+  }
+
+  .video-container .video-box.local-camera,
+  .video-container .video-box.remote-camera {
+    cursor: pointer;
+  }
+
+  .video-container.hide-inset .video-box.local-camera,
+  .video-container.hide-inset .video-box.remote-camera {
+    display: none;
   }
 
   #searchOverlay {
-    font-size: 12px;
-    padding: 5px;
+    font-size: 14px;
+    padding: 20px;
   }
 
-  .receiver-ad {
-    left: 5px;
-    right: 5px;
-    bottom: 5px;
-    min-height: 55px;
-    padding: 9px 32px 9px 9px;
-    font-size: 11px;
-  }
-
-  .receiver-ad .ad-close {
-    font-size: 20px;
-  }
-
+  /* PHONE CHAT */
   .chat-panel {
     position: fixed;
     right: 8px;
-    bottom: 105px;
-    width: min(210px, 60vw);
-    height: 160px;
-    z-index: 100;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    width: min(225px, 62vw);
+    height: 155px;
+    z-index: 40;
+    pointer-events: none;
   }
 
   #messages {
     padding: 5px;
+    pointer-events: auto;
   }
 
   #messages .mine,
   #messages .theirs {
-    padding: 7px 9px;
+    padding: 7px 10px;
     font-size: 11px;
+    border-radius: 12px;
   }
 
   .chat-input {
     padding: 4px;
     gap: 4px;
+    pointer-events: auto;
+    border-radius: 13px;
   }
 
   .chat-input input {
-    padding: 8px;
-    font-size: 11px;
+    padding: 9px;
+    font-size: 12px;
+    border-radius: 9px;
   }
 
   .chat-input button {
     padding: 8px 10px;
     font-size: 11px;
+    border-radius: 9px;
   }
 
+  /* PHONE CONTROLS */
   .video-container .controls {
     position: fixed;
     z-index: 110;
     left: 50%;
-    bottom: 7px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: 5px;
-    width: 98%;
-    max-width: 98%;
-    padding: 7px;
+    align-items: center;
+    gap: 6px;
+    width: calc(100% - 16px);
+    max-width: 420px;
+    padding: 8px 7px;
+    background: rgba(12,21,28,.92);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.5);
+    backdrop-filter: blur(16px);
   }
 
   .controls button {
-    padding: 8px 9px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 39px;
+    padding: 10px 3px;
     font-size: 10px;
+    white-space: nowrap;
+    border-radius: 11px;
   }
 
   .filter-panel {
-    bottom: 100px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     width: min(330px, 94vw);
+    z-index: 150;
+    border-radius: 18px;
+  }
+}
+
+/* SHORT PHONE SCREENS */
+@media (max-width: 650px) and (max-height: 600px) {
+  .video-container .video-box.local-camera,
+  .video-container .video-box.remote-camera {
+    width: 86px;
+    height: 116px;
+  }
+
+  .chat-panel {
+    height: 115px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .controls button {
+    min-height: 35px;
+    padding: 8px 2px;
+    font-size: 9px;
   }
 }
 </style>
@@ -484,9 +634,9 @@ button:disabled {
 
 <div class="main-layout">
 
-  <section class="video-container">
+  <section class="video-container" id="videoContainer">
 
-    <div class="video-box">
+    <div class="video-box" id="remoteBox">
       <p>Stranger</p>
 
       <div class="remote-video-wrapper">
@@ -495,24 +645,10 @@ button:disabled {
         <div id="searchOverlay">
           Searching for a stranger...
         </div>
-
-        <!-- DISMISSIBLE ADVERTISEMENT -->
-        <div id="receiverAd" class="receiver-ad">
-          <button
-            type="button"
-            class="ad-close"
-            onclick="closeReceiverAd()"
-            aria-label="Close advertisement"
-          >×</button>
-
-          <strong>Advertisement</strong>
-          <div>Ad space reserved for StrangerOne</div>
-        </div>
-
       </div>
     </div>
 
-    <div class="video-box">
+    <div class="video-box" id="localBox">
       <p>You</p>
       <video id="localVideo" autoplay playsinline muted></video>
     </div>
@@ -527,7 +663,6 @@ button:disabled {
 
   </section>
 
-  <!-- FILTER PANEL -->
   <section id="filterPanel" class="filter-panel">
 
     <div class="filter-panel-header">
@@ -582,7 +717,6 @@ button:disabled {
     </div>
   </section>
 
-  <!-- CHAT PANEL -->
   <section class="chat-panel">
 
     <div class="chat-header">StrangerOne Chat</div>
@@ -611,10 +745,74 @@ button:disabled {
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-// CLOSE RECEIVER ADVERTISEMENT
-function closeReceiverAd() {
-  document.getElementById("receiverAd").classList.add("hidden");
+const videoContainer = document.getElementById("videoContainer");
+const remoteBox = document.getElementById("remoteBox");
+const localBox = document.getElementById("localBox");
+
+let phoneViewSwapped = false;
+
+function isPhoneLayout() {
+  return window.matchMedia("(max-width: 650px)").matches;
 }
+
+function updatePhoneLayout() {
+  if (!isPhoneLayout()) {
+    remoteBox.classList.remove("remote-camera");
+    localBox.classList.remove("local-camera");
+    videoContainer.classList.remove("hide-inset");
+    phoneViewSwapped = false;
+    return;
+  }
+
+  remoteBox.classList.toggle("remote-camera", phoneViewSwapped);
+  localBox.classList.toggle("local-camera", !phoneViewSwapped);
+}
+
+function swapPhoneCameras() {
+  if (!isPhoneLayout()) return;
+
+  phoneViewSwapped = !phoneViewSwapped;
+  videoContainer.classList.remove("hide-inset");
+  updatePhoneLayout();
+}
+
+function togglePhoneInset() {
+  if (!isPhoneLayout()) return;
+  videoContainer.classList.toggle("hide-inset");
+}
+
+function handlePhoneVideoTap(event) {
+  if (!isPhoneLayout()) return;
+
+  if (
+    event.target.closest("button") ||
+    event.target.closest("#searchOverlay")
+  ) return;
+
+  const clickedBox = event.currentTarget;
+  const insetIsHidden = videoContainer.classList.contains("hide-inset");
+
+  if (insetIsHidden) {
+    videoContainer.classList.remove("hide-inset");
+    return;
+  }
+
+  const clickedBoxIsSmall =
+    clickedBox.classList.contains("local-camera") ||
+    clickedBox.classList.contains("remote-camera");
+
+  if (clickedBoxIsSmall) {
+    swapPhoneCameras();
+  } else {
+    togglePhoneInset();
+  }
+}
+
+localBox.addEventListener("click", handlePhoneVideoTap);
+remoteBox.addEventListener("click", handlePhoneVideoTap);
+
+window.addEventListener("resize", updatePhoneLayout);
+updatePhoneLayout();
 
 // PERMANENT ANONYMOUS USER ID
 let strangerOneUserId = localStorage.getItem("strangerOneUserId");
@@ -657,13 +855,11 @@ let cameraVideo = null;
 
 const configuration = {
   iceServers: [
-    {
-      urls: "stun:stun.l.google.com:19302"
-    }
+    { urls: "stun:stun.l.google.com:19302" }
   ]
 };
 
-// SEARCH OVERLAY CONTROLS
+// SEARCH OVERLAY
 function showSearchOverlay(message = "Searching for a stranger...") {
   searchOverlay.textContent = message;
   searchOverlay.classList.add("show");
@@ -683,19 +879,15 @@ const filterNames = {
   cool: "Cool Tone"
 };
 
-// OPEN AND CLOSE FILTER PANEL
 function toggleFilterPanel() {
   filterPanel.classList.toggle("open");
 }
 
-// SELECT FILTER
 function changeFilter(filter) {
   if (!filterNames[filter]) return;
 
   currentFilter = filter;
-
-  filterStatus.textContent =
-    "Camera filter: " + filterNames[filter];
+  filterStatus.textContent = "Camera filter: " + filterNames[filter];
 
   document.querySelectorAll(".filter-option").forEach(button => {
     button.classList.toggle(
@@ -730,8 +922,17 @@ async function startCamera() {
 
     cameraStarted = true;
 
-    filterCanvas.width = 640;
-    filterCanvas.height = 360;
+    const sourceWidth = cameraVideo.videoWidth || 640;
+    const sourceHeight = cameraVideo.videoHeight || 480;
+
+    const maxCanvasDimension = 1280;
+    const scale = Math.min(
+      1,
+      maxCanvasDimension / Math.max(sourceWidth, sourceHeight)
+    );
+
+    filterCanvas.width = Math.round(sourceWidth * scale);
+    filterCanvas.height = Math.round(sourceHeight * scale);
 
     canvasStream = filterCanvas.captureStream(24);
 
@@ -742,9 +943,8 @@ async function startCamera() {
 
     localVideo.srcObject = processedStream;
 
-    // PROCESS VIDEO FRAMES
     function renderFrame() {
-      if (!cameraStarted || !localStream) return;
+      if (!cameraStarted || !localStream || !cameraVideo) return;
 
       if (cameraVideo.readyState >= 2) {
         const width = filterCanvas.width;
@@ -755,8 +955,6 @@ async function startCamera() {
         ctx.filter = "none";
 
         if (currentFilter === "beauty") {
-
-          // Gentle soft-focus appearance
           ctx.filter = "brightness(1.08) contrast(0.94) saturate(1.08)";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
 
@@ -768,27 +966,21 @@ async function startCamera() {
           ctx.filter = "none";
 
         } else if (currentFilter === "blur") {
-
-          // Whole-frame blur approximation.
-          // Does not isolate the person from the background.
           ctx.filter = "blur(5px)";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
           ctx.filter = "none";
 
         } else if (currentFilter === "vintage") {
-
           ctx.filter = "sepia(0.55) contrast(1.08) brightness(1.04) saturate(0.85)";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
           ctx.filter = "none";
 
         } else if (currentFilter === "bw") {
-
           ctx.filter = "grayscale(1) contrast(1.08)";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
           ctx.filter = "none";
 
         } else if (currentFilter === "cool") {
-
           ctx.filter = "saturate(1.08) brightness(1.04)";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
 
@@ -797,10 +989,8 @@ async function startCamera() {
           ctx.filter = "none";
 
         } else {
-
           ctx.filter = "none";
           ctx.drawImage(cameraVideo, 0, 0, width, height);
-
         }
       }
 
@@ -841,7 +1031,6 @@ async function createPeerConnection() {
 
   peerConnection = new RTCPeerConnection(configuration);
 
-  // SEND FILTERED VIDEO AND ORIGINAL AUDIO
   const outgoingStream = processedStream || localStream;
 
   outgoingStream.getTracks().forEach(track => {
@@ -906,14 +1095,11 @@ socket.on("chat_found", async data => {
   if (data && data.initiator) {
     try {
       const offer = await peerConnection.createOffer();
-
       await peerConnection.setLocalDescription(offer);
-
       socket.emit("video_offer", offer);
 
     } catch (error) {
-      statusText.textContent =
-        "Could not start video connection.";
+      statusText.textContent = "Could not start video connection.";
       console.error(error);
     }
   }
@@ -931,7 +1117,6 @@ socket.on("video_offer", async offer => {
     );
 
     const answer = await peerConnection.createAnswer();
-
     await peerConnection.setLocalDescription(answer);
 
     socket.emit("video_answer", answer);
@@ -1021,15 +1206,11 @@ function sendMessage() {
     return;
   }
 
-  socket.emit("send_message", {
-    message: message
-  });
-
+  socket.emit("send_message", { message });
   messageInput.value = "";
   messageInput.focus();
 }
 
-// ENTER KEY SENDS MESSAGE
 messageInput.addEventListener("keydown", function(event) {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -1037,14 +1218,12 @@ messageInput.addEventListener("keydown", function(event) {
   }
 });
 
-// SHOW YOUR SENT MESSAGE
 socket.on("message_sent", data => {
   if (data && data.message) {
     displayMessage(data.message, "mine");
   }
 });
 
-// SHOW STRANGER'S MESSAGE
 socket.on("receive_message", data => {
   if (data && data.message) {
     displayMessage(data.message, "theirs");
@@ -1085,6 +1264,10 @@ function nextStranger() {
 
   closePeerConnection();
   isMatched = false;
+
+  phoneViewSwapped = false;
+  videoContainer.classList.remove("hide-inset");
+  updatePhoneLayout();
 
   statusText.textContent = "Finding another stranger...";
   showSearchOverlay();
