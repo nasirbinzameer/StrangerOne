@@ -636,6 +636,84 @@
 
     }
 
+  
+  </script>
+
+  <!-- STRANGERONE FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-brand">STRANGERONE</div>
+
+    <p class="footer-tagline">Meet strangers. Make connections.</p>
+
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="rules.html">Rules</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="report.html">Report Abuse</a>
+      <a href="mailto:strangerone469@gmail.com">Contact Us</a>
+    </nav>
+
+    <div class="footer-copyright">
+      &copy; <span id="copyrightYear"></span> StrangerOne. All rights reserved.
+    </div>
+  </footer>
+
+  <style>
+    .site-footer {
+      margin-top: 50px;
+      padding: 30px 18px 20px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #b7cbd5;
+    }
+
+    .footer-brand {
+      color: #35d0bd;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .footer-tagline {
+      margin: 8px 0 20px;
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      margin-bottom: 22px;
+    }
+
+    .footer-links a {
+      color: #b7cbd5;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: #35d0bd;
+    }
+
+    .footer-copyright {
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #8299a6;
+    }
+
+    @media (max-width: 600px) {
+      .footer-links {
+        gap: 14px;
+      }
+    }
+  </style>
+
+  <script>
+    document.getElementById("copyrightYear").textContent =
+      new Date().getFullYear();
   </script>
 
 </body>
